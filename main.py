@@ -1,3 +1,4 @@
+import time
 from vector import Vector3
 import math
 import sys
@@ -20,12 +21,7 @@ class Scene:
     def _get_pos_on_screen(self, vec):
         return (vec.z / vec.x, vec.y/vec.x)
 
-    def _get_relativity_pos(self, vec):
-        sinv = math.sin(self.angle_ver)
-        cosv = math.cos(self.angle_ver)
-        sinh = math.sin(self.angle_hor)
-        cosh = math.cos(self.angle_hor)
-
+    def _get_relativity_pos(self, vec, sinv, cosv, sinh, cosh):
         vec-=self.pos
 
         return Vector3(
@@ -37,7 +33,7 @@ class Scene:
     def _add_dot_screen(self,x,y):
         x*=15
         y*=15
-        x=int(x*3.5+0.5)
+        x=int(x*2.4+0.5)
         y=int(y+0.5)
         if not -self.width<=x<=self.width:
             return
@@ -70,8 +66,13 @@ class Scene:
     def print(self):
         self.screen = [[" "] * (self.width * 2 + 1) for _ in range(self.height * 2 + 1)]
 
+        sinv = math.sin(self.angle_ver)
+        cosv = math.cos(self.angle_ver)
+        sinh = math.sin(self.angle_hor)
+        cosh = math.cos(self.angle_hor)
+
         for v in self.vertexes:
-            rpos=self._get_relativity_pos(v)
+            rpos=self._get_relativity_pos(v, sinv, cosv, sinh, cosh)
             if rpos.x <= 0:
                 continue
             pos=self._get_pos_on_screen(rpos)
@@ -79,11 +80,14 @@ class Scene:
 
                 self._add_dot_screen(*pos)
 
-        print("\n"+"\n".join(["".join(i) for i in self.screen])+"\n")
+        sys.stdout.write("\n"+"\n".join(["".join(i) for i in self.screen])+"\n")
         sys.stdout.flush()
 
 
 scene = Scene(91,18)
+
+velocity=2
+sensitivity=2
 
 
 def dr(x, y, z):
@@ -100,38 +104,45 @@ def dr2(x, y, z):
             scene.add_dot(vertex)
 
 
-dr(-0.5, -0.5, -0.5)
+#dr(-0.5, -0.5, -0.5)
 dr(-0.5, -0.5, 0.5)
 
 dr2(-0.5, -0.5, -0.5)
 dr2(0.5, -0.5, -0.5)
 
 
+fps=0
+delta=0
+
 while True:
+    st=time.time()
     righr_vec = scene.get_dir_right()
     righr_vec.y=0
     righr_vec = righr_vec.normalize()
     if keyboard.is_pressed("w"):
-        scene.pos += scene.get_dir() * 0.05
+        scene.pos += scene.get_dir() * delta * velocity
     if keyboard.is_pressed("s"):
-        scene.pos -= scene.get_dir() * 0.05
+        scene.pos -= scene.get_dir() * delta * velocity
     if keyboard.is_pressed("a"):
-        scene.pos -= righr_vec * 0.05
+        scene.pos -= righr_vec * delta * velocity
     if keyboard.is_pressed("d"):
-        scene.pos += righr_vec * 0.05
+        scene.pos += righr_vec * delta * velocity
 
     if keyboard.is_pressed("shift"):
-        scene.pos.y -= 0.05
+        scene.pos.y -= delta * velocity
     if keyboard.is_pressed("space"):
-        scene.pos.y += 0.05
+        scene.pos.y += delta * velocity
 
     if keyboard.is_pressed("up"):
-        scene.angle_ver += 0.05
+        scene.angle_ver += delta * sensitivity
     if keyboard.is_pressed("down"):
-        scene.angle_ver -= 0.05
+        scene.angle_ver -= delta * sensitivity
     if keyboard.is_pressed("left"):
-        scene.angle_hor -= 0.05
+        scene.angle_hor -= delta * sensitivity
     if keyboard.is_pressed("right"):
-        scene.angle_hor += 0.05
+        scene.angle_hor += delta * sensitivity
 
     scene.print()
+    delta = time.time() - st
+    fps=int(1/delta)
+    print("FPS",fps)

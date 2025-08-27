@@ -10,14 +10,8 @@ class Vector3:
     def __add__(self, other):
         return Vector3(self.x + other.x, self.y + other.y, self.z + other.z)
 
-    def __radd__(self, other):
-        return self + other
-
     def __sub__(self, other):
         return Vector3(self.x - other.x, self.y - other.y, self.z - other.z)
-
-    def __rsub__(self, other):
-        return -(self - other)
 
     def __mul__(self, const):
         return Vector3(self.x * const, self.y * const, self.z * const)
